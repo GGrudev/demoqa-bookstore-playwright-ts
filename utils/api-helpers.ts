@@ -171,11 +171,4 @@ export class ApiHelpers {
 
         return token;
     }
-
-    async createUserAndGetToken(userName: string, password: string) {
-        const account = await this.createAccount(userName, password);
-        const token = await this.fetchToken(userName, password);
-
-        return { ...account, token };
-    }
 }
