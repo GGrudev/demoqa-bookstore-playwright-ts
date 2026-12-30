@@ -19,7 +19,7 @@ data flow.
 - Live API and UI runs are manual or weekly. They start only after the book catalog responds.
 - Mutating scenarios create an isolated user through the API. A static user exists only for a shared read-only session, and its password is not stored in the repo.
 - Contract tests reject unexpected API fields. Setup code accepts extra fields and reads only the identifiers it needs.
-- Chromium end-to-end tests run as two shards with one merged report. A pass that needed a retry stays visible after the run.
+- Chromium end-to-end tests run as two shards with one merged report. A test that passes only on a retry is reported as flaky.
 
 ## Why it is built this way
 
@@ -64,18 +64,18 @@ utils/               API client, auth, cleanup, diagnostics
 
 ## How it runs
 
-| Layer   | What it covers                                      | When                          |
-| ------- | --------------------------------------------------- | ----------------------------- |
-| Offline | Schema drift, `ApiHelpers` request/response mapping | Every push and PR             |
-| API     | Account and book-store workflows against DemoQA     | Manual CI / weekly regression |
-| UI      | Login, browse, details, profile                     | Manual CI / weekly regression |
-| Hybrid  | API-seeded collection, verified in the profile UI   | Manual CI / weekly regression |
+| Layer   | What it covers                                      | When                       |
+| ------- | --------------------------------------------------- | -------------------------- |
+| Offline | Schema drift, `ApiHelpers` request/response mapping | Every push and PR          |
+| API     | Account and book-store workflows against DemoQA     | Manual / weekly regression |
+| UI      | Login, browse, details, profile                     | Manual / weekly regression |
+| Hybrid  | API-seeded collection, verified in the profile UI   | Manual / weekly regression |
 
 Chromium is the UI gate. Firefox and WebKit are configured but opt-in (`npm run test:cross-browser`) — rendering differences on a third-party demo site are not defects this suite can act on.
 
 Weekly and manual regression split that Chromium and authenticated suite into two shards. Each shard writes a blob report; a follow-up job merges them into one HTML report. API, smoke, and cross-browser runs stay in a single job.
 
-Live workflows request the public book catalog before starting tests. If DemoQA does not return a non-empty catalog, the suite does not start. After the run, a retry summary lists tests that passed only on a later attempt. That summary is evidence to review; it does not by itself fail the workflow.
+The regression workflow requests the public book catalog before starting tests. If DemoQA does not return a non-empty catalog, the suite does not start. A test that passes only on a retry is marked flaky in the Playwright report; it does not by itself fail the workflow.
 
 Accessibility is one login-page axe scan against WCAG 2.0/2.1 A and AA. Ad iframes and the upstream ToolsQA banner are excluded by selector, so `image-alt` still runs on the application's own markup.
 
@@ -103,7 +103,6 @@ npm run test:e2e
 npm run test:e2e:shard:1   # first half of Chromium + authenticated
 npm run test:e2e:shard:2   # second half
 npm run test:smoke
-npm run test:health   # one catalog request against DemoQA
 npm run lint
 npm run typecheck
 ```

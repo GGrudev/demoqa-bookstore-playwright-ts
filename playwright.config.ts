@@ -43,8 +43,7 @@ export default defineConfig<TestOptions>({
                 outputFolder: 'playwright-report',
             },
         ],
-        // includeRetries keeps a pass-after-retry visible as flakyFailure in JUnit.
-        ['junit', { outputFile: 'test-results/junit.xml', includeRetries: true }],
+        ['junit', { outputFile: 'test-results/junit.xml' }],
         ...(isCI ? [['github'] as const] : []),
         ...(useBlobReport ? [['blob', { outputDir: 'blob-report' }] as const] : []),
     ],
