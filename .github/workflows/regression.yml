@@ -142,20 +142,11 @@ jobs:
     timeout-minutes: 5
 
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v7.0.1
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v7.1.0
-        with:
-          node-version: 24
-          cache: npm
-
-      - name: Install dependencies
-        run: npm ci
-
       - name: Check DemoQA catalog
-        run: npm run test:health
+        run: |
+          curl --fail --silent --show-error --max-time 20 --retry 1 \
+            --output catalog.json https://demoqa.com/BookStore/v1/Books
+          jq -e '.books | length > 0' catalog.json
 
   test:
     name: ${{ matrix.id }} tests
@@ -300,44 +291,5 @@ jobs:
         with:
           name: junit-e2e-merged
           path: test-results/junit.xml
-          retention-days: 14
-          if-no-files-found: warn
-
-  retry-summary:
-    name: Retry summary
-    needs: test
-    if: always() && (needs.test.result == 'success' || needs.test.result == 'failure')
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v7.0.1
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v7.1.0
-        with:
-          node-version: 24
-          cache: npm
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Download JUnit reports
-        continue-on-error: true
-        uses: actions/download-artifact@v7.0.0
-        with:
-          pattern: junit-*
-          path: junit-reports
-
-      - name: Summarize retries
-        run: node scripts/run-retry-summary.mjs junit-reports retry-summary.md
-
-      - name: Upload retry summary
-        if: always()
-        uses: actions/upload-artifact@v7.0.2
-        with:
-          name: retry-summary
-          path: retry-summary.md
           retention-days: 14
           if-no-files-found: warn

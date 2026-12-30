@@ -167,19 +167,19 @@ Live DemoQA availability is not a pull request prerequisite.
 
 ### Live regression
 
-A live run starts with a catalog request, `GET /BookStore/v1/Books`. The suite
-does not start unless that response is HTTP 200 and the `books` array is non-empty.
-The check retries once. It does not validate the full book schema; schema drift stays
-with the contract tests.
+A regression workflow run starts with a catalog request, `GET /BookStore/v1/Books`.
+The suite does not start unless the request succeeds and the `books` array is
+non-empty. `curl` retries once after a timeout or a transient HTTP error such as
+503; an empty catalog fails immediately. The check does not validate the full book
+schema; schema drift stays with the contract tests.
 
 A live run is considered successful when all selected projects pass after configured
 retries and cleanup completes or records recoverable leaked users.
 
-JUnit is written with retries included. A follow-up job reads every job report except
-the merged end-to-end copy and publishes which tests passed only after a retry. A
-retry that turns a failure into a pass is still reliability evidence and should be
-reviewed rather than treated as equivalent to a first-attempt pass. The summary job
-does not fail the run for that.
+A test that passes only on a retry is marked flaky in the Playwright report and
+listed by the `github` reporter in CI. It is still reliability evidence and should be
+reviewed rather than treated as equivalent to a first-attempt pass. It does not fail
+the run.
 
 ## Failure classification
 
@@ -199,7 +199,7 @@ Tests must not weaken assertions merely to make an external failure pass.
 
 The framework uses:
 
-- HTML and JUnit reports, plus a retry summary for live runs;
+- HTML and JUnit reports;
 - traces on the first CI retry and retained traces for local failures;
 - screenshots and CI videos on failure;
 - JSON attachments for scenario context and accessibility violations;
