@@ -4,9 +4,6 @@ import { AddressInfo } from 'net';
 export type RecordedRequest = {
     method: string;
     path: string;
-    query: URLSearchParams;
-    authorization?: string;
-    body: unknown;
 };
 
 export type StubResponse = {
@@ -57,17 +54,11 @@ export class StubServer {
     }
 
     private handle(req: IncomingMessage, res: ServerResponse): void {
-        const chunks: Buffer[] = [];
-        req.on('data', (chunk: Buffer) => chunks.push(chunk));
+        // Drain the request body so that 'end' fires.
+        req.resume();
         req.on('end', () => {
             const url = new URL(req.url ?? '/', this.baseUrl);
-            this.requests.push({
-                method: req.method ?? '',
-                path: url.pathname,
-                query: url.searchParams,
-                authorization: req.headers.authorization,
-                body: parseJsonBody(Buffer.concat(chunks).toString()),
-            });
+            this.requests.push({ method: req.method ?? '', path: url.pathname });
 
             const next = this.queued.shift() ?? { status: 200, body: {} };
             res.statusCode = next.status;
@@ -80,17 +71,5 @@ export class StubServer {
             res.setHeader('content-type', 'application/json');
             res.end(JSON.stringify(next.body));
         });
-    }
-}
-
-function parseJsonBody(raw: string): unknown {
-    if (!raw) {
-        return undefined;
-    }
-
-    try {
-        return JSON.parse(raw);
-    } catch {
-        return raw;
     }
 }
