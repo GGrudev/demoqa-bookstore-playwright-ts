@@ -48,6 +48,7 @@ config/              URLs, credentials, timeouts, test data
 fixtures/            Page objects, ApiHelpers, per-test user lifecycle
 pages/               Page workflows that compose those components
 schemas/             Zod request/response contracts
+reporters/           Adds category counts and case numbers to the HTML report
 tests/offline/       Tests with no DemoQA traffic and no browser
 tests/api/           Live API contract and workflow tests
 tests/e2e/           UI and hybrid UI/API tests
@@ -83,7 +84,7 @@ npm run lint
 npm run typecheck
 ```
 
-HTML report: `npm run test:report`. Failed CI runs upload the report, JUnit, and traces. The merged end-to-end report is the `playwright-report-e2e-merged` artifact.
+HTML report: `npm run test:report`. The report groups tests by category. Each category shows how many cases passed, failed, and were flaky, and lists failed cases first, then flaky, then passed. Cases are numbered from 1 in that order. Failed CI runs upload the report, JUnit, and traces. The merged end-to-end report is the `playwright-report-e2e-merged` artifact.
 
 To merge two local shards, set `PLAYWRIGHT_BLOB_REPORT=1`, copy each `blob-report/*.zip` into `all-blob-reports/` before the next shard starts (a new run clears `blob-report/`), then run `npm run test:report:merge`.
 
