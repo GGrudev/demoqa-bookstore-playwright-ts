@@ -41,8 +41,10 @@ export default defineConfig<TestOptions>({
             {
                 open: isCI ? 'never' : 'on-failure',
                 outputFolder: 'playwright-report',
+                mergeFiles: true,
             },
         ],
+        ['./reporters/numbered-cases.ts'],
         ['junit', { outputFile: 'test-results/junit.xml' }],
         ...(isCI ? [['github'] as const] : []),
         ...(useBlobReport ? [['blob', { outputDir: 'blob-report' }] as const] : []),

@@ -35,6 +35,10 @@ empty catalog fails immediately.
 A test that passes only on a retry is marked flaky. It does not fail the run, but it
 should be reviewed.
 
+The HTML report groups tests by the top-level `test.describe` title. Each category
+shows how many cases passed, failed, and were flaky. Cases are ordered failed,
+then flaky, then passed, and numbered from 1.
+
 Tests rely on known ISBNs and titles, so a catalog reset can break them.
 
 ## Failure classification
