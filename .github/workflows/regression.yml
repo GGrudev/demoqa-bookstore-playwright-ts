@@ -228,7 +228,7 @@ jobs:
 
       - name: Publish JUnit results (${{ matrix.artifact }})
         if: always()
-        uses: dorny/test-reporter@v3.2.0
+        uses: dorny/test-reporter@v3.3.3
         with:
           name: ${{ matrix.id }} Tests
           path: test-results/junit.xml

@@ -80,7 +80,7 @@ jobs:
 
       - name: Publish offline JUnit results
         if: always()
-        uses: dorny/test-reporter@v3.2.0
+        uses: dorny/test-reporter@v3.3.3
         with:
           name: Offline Tests
           path: test-results/junit.xml
